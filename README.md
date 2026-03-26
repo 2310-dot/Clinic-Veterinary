@@ -12,7 +12,7 @@ Este repositorio alberga la implementación técnica del sistema **Clinic‑Vete
 
 ## 2. Arquitectura de alto nivel
 
-La solución se  organiza en las siguientes capas lógicas:
+La solución se organiza en las siguientes capas lógicas:
 
 - **Capa de presentación (Front‑end)**  
   Aplicación web para el personal de la clínica (recepción, veterinarios, administración) y, en el futuro, portales para clientes. Se encargará de la experiencia de usuario y se comunicará exclusivamente con la API.
