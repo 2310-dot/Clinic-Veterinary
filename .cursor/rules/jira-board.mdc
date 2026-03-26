@@ -1,0 +1,6 @@
+---
+name: jira-board
+description: Jira board URL for this project. Use when the user asks about Jira, issues, tickets, or the project task board.
+alwaysApply: true
+---
+The url of my jiraboard is : https://eliuperez4.atlassian.net/jira/software/projects/ENAE/boards/3
