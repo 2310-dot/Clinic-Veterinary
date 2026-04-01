@@ -117,6 +117,10 @@ Este flujo describe cómo el asistente conversacional coordina una cita de ester
   - Material clínico-operativo del caso de estudio: contexto de la clínica, preparación preoperatoria, indicaciones del día de la intervención, recuperación y señales de alerta.
   - Se usa para contenido educativo/comunicacional hacia clientes y para alinear mensajes de soporte, sin modificar las reglas de agenda.
 
+- `docs/event-storming-workflow.md`
+  - Flujo operativo acordado en Event Storming para la reserva quirúrgica, expresado como diagrama Mermaid con comandos, eventos, políticas y aggregate de agenda.
+  - Se usa como referencia de secuencia end-to-end para implementar y validar la orquestación conversacional y la lógica de disponibilidad.
+
 ## 7. Glosario de documentación (DOC‑01 … DOC‑09)
 
 El Epic ENAE‑1 define un conjunto mínimo de documentos, que se mantendrán en Confluence y/o en la carpeta `docs/` de este repositorio:
