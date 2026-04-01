@@ -50,6 +50,8 @@ La solución se  organiza en las siguientes capas lógicas:
 - **IA / Chatbot**
   - Stack: Python + LangChain para orquestación de LLMs, herramientas y RAG.
   - RAG sobre documentación interna de la clínica (protocolos, FAQs, instrucciones post‑operatorias, etc.).
+  - Manejo de sesión conversacional para mantener contexto por cliente/mascota durante la reserva (sin exponer datos sensibles en logs).
+  - Canal conversacional (web chat y/o mensajería integrada) como punto de entrada del cliente; el chatbot delega confirmaciones en el back‑end.
   - Logging y auditoría de conversaciones para trazabilidad y cumplimiento.
 
 - **Datos**
@@ -81,7 +83,45 @@ El proyecto utiliza Jira (proyecto `ENAE`) como herramienta principal de planifi
     - Las pruebas automáticas básicas pasan en CI.
     - El código relevante está mergeado en la rama `main` y desplegado, al menos, en entorno de desarrollo.
 
-## 5. Glosario de documentación (DOC‑01 … DOC‑09)
+## 5. Flujo de reserva quirúrgica (ENAE‑2)
+
+Este flujo describe cómo el asistente conversacional coordina una cita de esterilización sin sustituir el criterio clínico de un veterinario.
+
+1. **Inicio de conversación y clasificación**
+   - El cliente solicita una reserva por canal conversacional.
+   - El asistente recopila especie y datos mínimos del servicio para calcular duración (tabla maestra de `docs/business-rules.md`).
+   - El asistente no realiza diagnóstico ni prescripción; ante señales de urgencia redirige a atención veterinaria inmediata.
+
+2. **Selección de fecha (no de hora quirúrgica)**
+   - El cliente elige únicamente el **día**.
+   - El sistema no expone ni permite seleccionar una hora concreta de cirugía.
+
+3. **Validación de disponibilidad (reglas obligatorias)**
+   - **Cuota diaria**: `(minutos ocupados + minutos del nuevo servicio) <= 240`.
+   - **Límite de perros**: máximo **2 perros por día**; si ya hay 2, solo pueden entrar gatos (si hay minutos disponibles).
+   - **Ventanas de entrega por especie**:
+     - Gatos: **08:00-09:00** (estricto).
+     - Perros: **09:00-10:30** (estricto).
+
+4. **Confirmación y mensaje final al cliente**
+   - Si las validaciones pasan, se confirma la fecha y se envía la ventana de entrega correspondiente por especie.
+   - El mensaje final incluye instrucciones logísticas de entrega y el protocolo de ayuno operativo (desde medianoche de la noche anterior), junto con la referencia a indicaciones preoperatorias del equipo clínico cuando apliquen.
+
+## 6. Uso de documentación operativa
+
+- `docs/business-rules.md`
+  - Fuente normativa para el algoritmo de agenda del asistente: cuota de 240 minutos, tiempos por servicio, límite de perros, ventanas de entrega y protocolo de comunicación de reserva/entrega.
+  - Se usa al implementar o validar lógica de decisión, disponibilidad y confirmación de citas.
+
+- `docs/considerations.md`
+  - Material clínico-operativo del caso de estudio: contexto de la clínica, preparación preoperatoria, indicaciones del día de la intervención, recuperación y señales de alerta.
+  - Se usa para contenido educativo/comunicacional hacia clientes y para alinear mensajes de soporte, sin modificar las reglas de agenda.
+
+- `docs/event-storming-workflow.md`
+  - Flujo operativo acordado en Event Storming para la reserva quirúrgica, expresado como diagrama Mermaid con comandos, eventos, políticas y aggregate de agenda.
+  - Se usa como referencia de secuencia end-to-end para implementar y validar la orquestación conversacional y la lógica de disponibilidad.
+
+## 7. Glosario de documentación (DOC‑01 … DOC‑09)
 
 El Epic ENAE‑1 define un conjunto mínimo de documentos, que se mantendrán en Confluence y/o en la carpeta `docs/` de este repositorio:
 
@@ -106,14 +146,14 @@ El Epic ENAE‑1 define un conjunto mínimo de documentos, que se mantendrán en
 
 El estado de cada documento (pendiente, en progreso, completado) debe gestionarse y enlazarse desde Jira/Confluence, manteniendo la trazabilidad con el Epic ENAE‑1.
 
-## 6. Alcance y exclusiones
+## 8. Alcance y exclusiones
 
 Queda explícitamente **fuera del alcance** de este proyecto:
 
 - Modificar las **business rules internas de Cursor** (cómo Cursor gestiona proyectos, agentes o reglas globales).
 - Cualquier cambio que altere el comportamiento base de Cursor más allá de la configuración necesaria para integrar este proyecto (reglas, skills o prompts se pueden usar, pero no se re‑diseñan sus reglas de negocio internas).
 
-## 7. Próximos pasos
+## 9. Próximos pasos
 
 - Crear y mantener los documentos DOC‑01 a DOC‑09 enlazados al Epic `ENAE‑1`.
 - Abrir historias y sub‑tareas en Jira que descompongan esta arquitectura en entregables de código (front‑end, back‑end, IA/chatbot, datos, DevOps).
